@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sensor Map (Netherlands)</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+ integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
+
+<style>
+  html, body { height: 100%; margin: 0; }
+  #map { height: 100%; width: 100%; }
+  .legend {
+    position: absolute; bottom: 20px; left: 20px; z-index: 999;
+    background: rgba(255,255,255,0.95); padding: 10px 12px;
+    border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-size: 13px; line-height: 1.25;
+  }
+  .legend .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .dot.green { background: #2e7d32; }
+  .dot.red { background: #c62828; }
+  .topbar {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 999;
+    background: rgba(255,255,255,0.95); padding: 10px 14px;
+    border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-size: 14px;
+    max-width: min(820px, calc(100% - 24px));
+  }
+  .topbar small { display:block; opacity: 0.75; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="topbar">
+  <b>ConnectedGreen – Sensor locations</b>
+  <small>
+    Hover a marker to see Serial, Battery (V), and EOL.
+    Red markers have Battery &lt; 2.60V (typically not worth retrieving).
+  </small>
+</div>
+
+<div class="legend">
+  <div><b>Legend</b></div>
+  <div class="row"><span class="dot green"></span> Battery ≥ 2.60V</div>
+  <div class="row"><span class="dot red"></span> Battery &lt; 2.60V</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+ integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+<script>
+  const markersData = [{"serial": "18000325929", "lat": 52.337856, "lon": 4.95489, "battery": 2.964, "eol": "2027-2-10", "low": false}, {"serial": "18000325943", "lat": 52.337013, "lon": 4.9598207, "battery": 2.964, "eol": "2027-2-10", "low": false}, {"serial": "18000326261", "lat": 52.33831, "lon": 4.9550276, "battery": 2.964, "eol": "2027-2-10", "low": false}, {"serial": "18000325578", "lat": 52.336666, "lon": 4.9587774, "battery": 2.548, "eol": "2027-2-10", "low": true}, {"serial": "18000325080", "lat": 52.37919, "lon": 4.899431, "battery": 2.964, "eol": "2027-2-10", "low": false}, {"serial": "18000326346", "lat": 52.333225, "lon": 4.954846, "battery": 2.964, "eol": "2027-2-10", "low": false}, {"serial": "18000325424", "lat": 52.336697, "lon": 4.9598985, "battery": 2.964, "eol": "2027-2-10", "low": false}, {"serial": "18000325608", "lat": 52.33544, "lon": 4.955672, "battery": 2.948, "eol": "2027-2-10", "low": false}, {"serial": "18000325325", "lat": 52.338013, "lon": 4.9549766, "battery": 2.98, "eol": "2027-2-10", "low": false}, {"serial": "18000326285", "lat": 52.337288, "lon": 4.9598527, "battery": 2.964, "eol": "2027-2-10", "low": false}, {"serial": "18000286091", "lat": 52.316456, "lon": 4.9834766, "battery": 2.996, "eol": "2028-6-4", "low": false}, {"serial": "18000217859", "lat": 52.37919, "lon": 4.899431, "battery": 2.98, "eol": "2028-3-31", "low": false}, {"serial": "18000286169", "lat": 52.37919, "lon": 4.899431, "battery": 2.996, "eol": "2028-3-31", "low": false}, {"serial": "18000281478", "lat": 52.31066, "lon": 4.9812603, "battery": 2.948, "eol": "2028-6-4", "low": false}, {"serial": "18000278201", "lat": 52.37919, "lon": 4.899431, "battery": 3.012, "eol": "2028-3-31", "low": false}, {"serial": "18000277907", "lat": 52.339638, "lon": 4.8722897, "battery": 3.012, "eol": "2028-3-31", "low": false}, {"serial": "18000278454", "lat": 52.356285, "lon": 4.88871, "battery": 2.996, "eol": "2028-6-4", "low": false}, {"serial": "18000278140", "lat": 52.289265, "lon": 4.9585605, "battery": 2.964, "eol": "2028-6-4", "low": false}, {"serial": "18000279130", "lat": 52.31614, "lon": 5.043496, "battery": 2.98, "eol": "2028-6-4", "low": false}, {"serial": "18000277983", "lat": 52.312565, "lon": 4.988054, "battery": 2.964, "eol": "2028-6-18", "low": false}, {"serial": "18000279185", "lat": 52.32147, "lon": 4.956844, "battery": 2.98, "eol": "2028-6-4", "low": false}, {"serial": "18000285308", "lat": 52.37919, "lon": 4.899431, "battery": 3.044, "eol": "2028-3-31", "low": false}, {"serial": "18000254779", "lat": 52.302307, "lon": 4.9787307, "battery": 2.964, "eol": "2028-6-4", "low": false}, {"serial": "18000254571", "lat": 52.324482, "lon": 4.9670386, "battery": 2.964, "eol": "2028-6-4", "low": false}, {"serial": "18000279963", "lat": 52.319965, "lon": 5.03996, "battery": 2.964, "eol": "2028-6-4", "low": false}, {"serial": "18000281423", "lat": 52.325405, "lon": 4.9842567, "battery": 3.012, "eol": "2028-6-4", "low": false}, {"serial": "18000277778", "lat": 52.291317, "lon": 4.992833, "battery": 2.964, "eol": "2028-6-4", "low": false}, {"serial": "18000280525", "lat": 52.37919, "lon": 4.899431, "battery": 3.044, "eol": "2028-3-31", "low": false}, {"serial": "18000279956", "lat": 52.30393, "lon": 5.0489893, "battery": 2.964, "eol": "2028-6-4", "low": false}, {"serial": "18000281416", "lat": 52.320477, "lon": 4.9435444, "battery": 2.964, "eol": "2028-6-4", "low": false}, {"serial": "18000284950", "lat": 52.37919, "lon": 4.899431, "battery": 3.028, "eol": "2028-3-31", "low": false}, {"serial": "18000285704", "lat": 52.37919, "lon": 4.899431, "battery": 3.028, "eol": "2028-3-31", "low": false}, {"serial": "18000285896", "lat": 52.37919, "lon": 4.899431, "battery": 3.028, "eol": "2028-3-31", "low": false}, {"serial": "18000279987", "lat": 52.37919, "lon": 4.899431, "battery": 3.012, "eol": "2028-3-31", "low": false}, {"serial": "18000274937", "lat": 52.306553, "lon": 5.0159516, "battery": 2.964, "eol": "2028-6-4", "low": false}, {"serial": "18000263627", "lat": 52.37919, "lon": 4.899431, "battery": 3.012, "eol": "2028-3-31", "low": false}, {"serial": "18000274760", "lat": 52.328663, "lon": 4.980862, "battery": 2.964, "eol": "2028-6-20", "low": false}, {"serial": "18000267991", "lat": 52.37919, "lon": 4.899431, "battery": 2.996, "eol": "2028-3-31", "low": false}, {"serial": "18000274548", "lat": 52.37919, "lon": 4.899431, "battery": 3.012, "eol": "2028-3-31", "low": false}, {"serial": "18000273589", "lat": 52.32627, "lon": 4.9869804, "battery": 2.932, "eol": "2028-6-4", "low": false}, {"serial": "18000274708", "lat": 52.37919, "lon": 4.899431, "battery": 3.012, "eol": "2028-3-31", "low": false}, {"serial": "18000274715", "lat": 52.30159, "lon": 5.0503125, "battery": 2.98, "eol": "2028-6-4", "low": false}, {"serial": "18000274685", "lat": 52.37919, "lon": 4.899431, "battery": 3.012, "eol": "2028-3-31", "low": false}, {"serial": "18000274227", "lat": 52.37919, "lon": 4.899431, "battery": 2.996, "eol": "2028-3-31", "low": false}, {"serial": "18000269452", "lat": 52.293015, "lon": 4.98948, "battery": 2.964, "eol": "2028-6-4", "low": false}, {"serial": "18000269490", "lat": 52.312523, "lon": 4.98785, "battery": 2.852, "eol": "2028-6-4", "low": false}, {"serial": "18000269469", "lat": 52.37919, "lon": 4.899431, "battery": 2.996, "eol": "2025-6-25", "low": false}, {"serial": "18000274371", "lat": 52.37919, "lon": 4.899431, "battery": 2.996, "eol": "2025-6-25", "low": false}, {"serial": "18000266055", "lat": 52.339706, "lon": 4.872289, "battery": 2.916, "eol": "2025-7-31", "low": false}, {"serial": "18000264464", "lat": 0.1, "lon": 0.1, "battery": 1.892, "eol": "2025-7-31", "low": true}, {"serial": "18000251723", "lat": 0.1, "lon": 0.1, "battery": 2.948, "eol": "2024-2-6", "low": false}, {"serial": "18000251938", "lat": 0.1, "lon": 0.1, "battery": 2.972, "eol": "2024-2-6", "low": false}, {"serial": "18000249522", "lat": 0.1, "lon": 0.1, "battery": 2.98, "eol": "2024-3-10", "low": false}, {"serial": "18000249546", "lat": 0.1, "lon": 0.1, "battery": 3.068, "eol": "2024-3-10", "low": false}, {"serial": "18000250597", "lat": 0.1, "lon": 0.1, "battery": 3.076, "eol": "2024-3-10", "low": false}, {"serial": "18000250658", "lat": 0.1, "lon": 0.1, "battery": 3.076, "eol": "2024-3-10", "low": false}, {"serial": "18000250573", "lat": 0.1, "lon": 0.1, "battery": 1.716, "eol": "2024-3-10", "low": true}, {"serial": "18000249348", "lat": 0.1, "lon": 0.1, "battery": 3.06, "eol": "2024-2-11", "low": false}, {"serial": "18000247955", "lat": 0.1, "lon": 0.1, "battery": 2.996, "eol": "2024-3-20", "low": false}, {"serial": "18000247580", "lat": 0.1, "lon": 0.1, "battery": 3.004, "eol": "2025-4-17", "low": false}, {"serial": "18000248716", "lat": 0.1, "lon": 0.1, "battery": 3.1, "eol": "2024-3-20", "low": false}, {"serial": "18000247962", "lat": 0.1, "lon": 0.1, "battery": 2.972, "eol": "2024-3-20", "low": false}, {"serial": "18000220415", "lat": 0.1, "lon": 0.1, "battery": 3.02, "eol": "2024-3-10", "low": false}, {"serial": "18000223515", "lat": 0.1, "lon": 0.1, "battery": 3.036, "eol": "2024-3-10", "low": false}, {"serial": "18000223638", "lat": 0.1, "lon": 0.1, "battery": 2.132, "eol": "2024-3-10", "low": true}, {"serial": "18000222068", "lat": 0.1, "lon": 0.1, "battery": 3.076, "eol": "2026-3-26", "low": false}, {"serial": "18000223034", "lat": 0.1, "lon": 0.1, "battery": 2.812, "eol": "2025-6-8", "low": false}, {"serial": "18000220101", "lat": 0.1, "lon": 0.1, "battery": 2.14, "eol": "2025-6-8", "low": true}, {"serial": "18000223089", "lat": 0.1, "lon": 0.1, "battery": 3.012, "eol": "2026-3-26", "low": false}, {"serial": "18000223119", "lat": 0.1, "lon": 0.1, "battery": 2.524, "eol": "2025-6-8", "low": true}, {"serial": "18000220286", "lat": 0.1, "lon": 0.1, "battery": 2.18, "eol": "2026-3-26", "low": true}, {"serial": "18000220255", "lat": 52.339706, "lon": 4.872289, "battery": 2.556, "eol": "2025-6-8", "low": true}, {"serial": "18000220071", "lat": 51.943474, "lon": 6.0637345, "battery": 2.012, "eol": "2026-3-26", "low": true}, {"serial": "18000223423", "lat": 0.1, "lon": 0.1, "battery": 3.012, "eol": "2024-11-29", "low": false}, {"serial": "18000223935", "lat": 0.1, "lon": 0.1, "battery": 3.044, "eol": "2025-11-29", "low": false}, {"serial": "18000220620", "lat": 0.1, "lon": 0.1, "battery": 3.028, "eol": "2024-11-29", "low": false}, {"serial": "18000220910", "lat": 0.1, "lon": 0.1, "battery": 2.7, "eol": "2022-11-29", "low": false}, {"serial": "18000220729", "lat": 0.1, "lon": 0.1, "battery": 2.764, "eol": "2024-11-29", "low": false}, {"serial": "18000221047", "lat": 0.1, "lon": 0.1, "battery": 2.516, "eol": "2024-12-31", "low": true}, {"serial": "18000225618", "lat": 0.1, "lon": 0.1, "battery": 3.028, "eol": "2024-11-29", "low": false}, {"serial": "18000211178", "lat": 0.1, "lon": 0.1, "battery": 2.868, "eol": "2022-1-31", "low": false}, {"serial": "18000212816", "lat": 0.1, "lon": 0.1, "battery": 1.796, "eol": "2022-4-25", "low": true}, {"serial": "18000212847", "lat": 0.1, "lon": 0.1, "battery": 2.324, "eol": "2022-4-25", "low": true}, {"serial": "18000206358", "lat": 52.37919, "lon": 4.899431, "battery": 2.964, "eol": "2024-1-13", "low": false}, {"serial": "18000205672", "lat": 52.37919, "lon": 4.899431, "battery": 3.028, "eol": "2024-1-13", "low": false}, {"serial": "18000186582", "lat": 0.1, "lon": 0.1, "battery": 2.764, "eol": "2021-7-11", "low": false}, {"serial": "18000184519", "lat": 0.1, "lon": 0.1, "battery": 1.932, "eol": "2021-7-11", "low": true}, {"serial": "18000190374", "lat": 0.1, "lon": 0.1, "battery": 2.212, "eol": "2021-7-11", "low": true}, {"serial": "18000190367", "lat": 0.1, "lon": 0.1, "battery": 3.068, "eol": "2021-7-11", "low": false}, {"serial": "18000187824", "lat": 0.1, "lon": 0.1, "battery": 2.78, "eol": "2022-1-31", "low": false}, {"serial": "18000187893", "lat": 0.1, "lon": 0.1, "battery": 2.22, "eol": "2022-1-31", "low": true}, {"serial": "18000188111", "lat": 0.1, "lon": 0.1, "battery": 2.252, "eol": "2022-1-31", "low": true}, {"serial": "18000187909", "lat": 0.1, "lon": 0.1, "battery": 1.94, "eol": "2022-1-31", "low": true}, {"serial": "18000187985", "lat": 0.1, "lon": 0.1, "battery": 2.164, "eol": "2021-7-11", "low": true}, {"serial": "18000187473", "lat": 0.1, "lon": 0.1, "battery": 1.836, "eol": "2021-7-11", "low": true}, {"serial": "18000187480", "lat": 0.1, "lon": 0.1, "battery": 2.276, "eol": "2021-7-11", "low": true}, {"serial": "18000187930", "lat": 0.1, "lon": 0.1, "battery": 2.188, "eol": "2021-7-11", "low": true}, {"serial": "18000187978", "lat": 0.1, "lon": 0.1, "battery": 1.924, "eol": "2021-7-11", "low": true}, {"serial": "18000187459", "lat": 52.35573, "lon": 4.9357514, "battery": 2.628, "eol": "2021-7-11", "low": false}, {"serial": "18000187992", "lat": 0.1, "lon": 0.1, "battery": 2.852, "eol": "2021-7-11", "low": false}, {"serial": "18000187862", "lat": 0.1, "lon": 0.1, "battery": 2.3, "eol": "2021-7-11", "low": true}, {"serial": "18000188128", "lat": 0.1, "lon": 0.1, "battery": 2.364, "eol": "2021-7-11", "low": true}, {"serial": "18000187855", "lat": 0.1, "lon": 0.1, "battery": 2.22, "eol": "2021-7-11", "low": true}];
+
+  const map = L.map('map', {
+    center: [52.291317, 4.8722897],
+    zoom: 7,
+    zoomControl: true
+  });
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  const cluster = L.markerClusterGroup({
+    showCoverageOnHover: false,
+    maxClusterRadius: 45
+  });
+
+  function circleMarker(lat, lon, low) {
+    return L.circleMarker([lat, lon], {
+      radius: 7,
+      color: low ? '#c62828' : '#1b5e20',
+      weight: 2,
+      fillColor: low ? '#c62828' : '#2e7d32',
+      fillOpacity: 0.9
+    });
+  }
+
+  const bounds = [];
+  markersData.forEach(d => {
+    const battText = (d.battery === null || Number.isNaN(d.battery))
+      ? 'n/a'
+      : (Number(d.battery)).toFixed(3) + ' V';
+
+    const eolText = (d.eol && d.eol !== 'nan') ? d.eol : 'n/a';
+
+    const tooltipHtml =
+      `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; font-size:13px;">
+         <div><b>Serial:</b> ${d.serial}</div>
+         <div><b>Battery:</b> ${battText} ${(d.low ? '<span style="color:#c62828;font-weight:600;">(LOW)</span>' : '')}</div>
+         <div><b>EOL:</b> ${eolText}</div>
+       </div>`;
+
+    const m = circleMarker(d.lat, d.lon, d.low)
+      .bindTooltip(tooltipHtml, {direction:'top', sticky:true, opacity:0.95});
+
+    cluster.addLayer(m);
+    bounds.push([d.lat, d.lon]);
+  });
+
+  map.addLayer(cluster);
+
+  if (bounds.length > 0) {
+    map.fitBounds(bounds, {padding:[30, 30]});
+  }
+</script>
+</body>
+</html>
